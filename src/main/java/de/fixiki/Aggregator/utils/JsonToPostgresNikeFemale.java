@@ -13,12 +13,16 @@
 //
 //import java.io.InputStream;
 //import java.math.BigDecimal;
+//import java.text.DecimalFormat;
+//import java.text.DecimalFormatSymbols;
 //import java.util.List;
+//import java.util.Locale;
+//import java.util.Optional;
 //
 //@Slf4j
 //@Component
 //@RequiredArgsConstructor
-//public class JsonToPostgresImporter {
+//public class JsonToPostgresNikeFemale {
 //
 //    private final ItemRepository itemRepository;
 //    private final ShopRepository shopRepository;
@@ -27,26 +31,26 @@
 //    public void importData() {
 //        try {
 //            ObjectMapper mapper = new ObjectMapper();
-//            InputStream inputStream = getClass().getClassLoader().getResourceAsStream("jdsports_female.json");
+//            InputStream inputStream = getClass().getClassLoader().getResourceAsStream("nike_products_f.json");
 //            if (inputStream == null) {
 //                log.error("JSON file not found!");
 //                return;
 //            }
 //
 //            List<ItemJson> items = mapper.readValue(inputStream, new TypeReference<>() {});
-//            log.info("Loaded {} female items from JSON", items.size());
-//
-//            // Найти JD Sports
-//            Shop shop = shopRepository.findAll().stream()
-//                    .filter(s -> "JD Sports".equals(s.getTitle()))
-//                    .findFirst()
-//                    .orElseGet(() -> {
-//                        Shop newShop = new Shop();
-//                        newShop.setTitle("JD Sports");
-//                        return shopRepository.save(newShop);
-//                    });
+//            log.info("Loaded {} items from JSON", items.size());
 //
 //            for (ItemJson itemJson : items) {
+//                Optional<Shop> existingShop = shopRepository.findAll().stream()
+//                        .filter(s -> "Nike".equals(s.getTitle()))
+//                        .findFirst();
+//
+//                Shop shop = existingShop.orElseGet(() -> {
+//                    Shop newShop = new Shop();
+//                    newShop.setTitle("Nike");
+//                    return shopRepository.save(newShop);
+//                });
+//
 //                BigDecimal price = parsePrice(itemJson.price);
 //
 //                Item item = new Item();
@@ -54,7 +58,7 @@
 //                item.setCategory(itemJson.category);
 //                item.setImg_url(itemJson.img_url);
 //                item.setRef_item(itemJson.ref_item);
-//                item.setSex(itemJson.sex); // здесь будет 0
+//                item.setSex((int) 0);
 //                item.setColor(itemJson.color);
 //                item.setPrice(price);
 //                item.setShop(shop);
@@ -63,33 +67,25 @@
 //                itemRepository.save(item);
 //            }
 //
-//            log.info("Successfully imported all female items to PostgreSQL");
+//            log.info("Successfully imported all Nike female items to PostgreSQL");
 //
 //        } catch (Exception e) {
-//            log.error("Error importing JSON data: ", e);
+//            log.error("Error importing Nike female JSON data: ", e);
 //        }
 //    }
 //
 //    private BigDecimal parsePrice(String priceStr) {
 //        if (priceStr == null || priceStr.isEmpty()) return BigDecimal.ZERO;
-//
 //        try {
-//            // Оставляем только цифры, запятую и точку перед символом €
-//            // Например: "Jetzt  75,00€   - 21%" -> "75,00"
-//            int euroIndex = priceStr.indexOf("€");
-//            if (euroIndex == -1) return BigDecimal.ZERO;
-//
-//            String numberPart = priceStr.substring(0, euroIndex)
-//                    .replaceAll("[^0-9,\\.]", "") // удаляем все кроме цифр, точки и запятой
-//                    .replace(",", ".");           // меняем запятую на точку
-//
-//            return new BigDecimal(numberPart);
+//            priceStr = priceStr.replaceAll("[^0-9,\\.]", "").replace(",", ".");
+//            DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.US);
+//            DecimalFormat df = new DecimalFormat("#0.00", symbols);
+//            return new BigDecimal(df.parse(priceStr).toString());
 //        } catch (Exception e) {
 //            log.warn("Could not parse price: {}", priceStr);
 //            return BigDecimal.ZERO;
 //        }
 //    }
-//
 //
 //    private static class ItemJson {
 //        public String title;
@@ -97,7 +93,7 @@
 //        public String img_url;
 //        public String ref_item;
 //        public String category;
-//        public Byte sex;
+//        public Integer sex;
 //        public Integer shop_id;
 //        public String color;
 //        public List<String> size;

@@ -5,6 +5,7 @@ import de.fixiki.Aggregator.dto.ShopItemsDTO;
 import java.math.BigDecimal;
 
 public interface ItemService {
+
     ShopItemsDTO getShopItems(
             Integer shopId,
             String title,

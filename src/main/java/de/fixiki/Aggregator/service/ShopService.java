@@ -7,5 +7,15 @@ import java.util.List;
 
 public interface ShopService {
 
-    List<ShopDTO> getShops(String title, BigDecimal priceFrom, BigDecimal priceTo, String size, String color, Integer sex, BigDecimal userLat, BigDecimal userLon, Integer radius);
+    List<ShopDTO> getShops(
+            String title,
+            BigDecimal priceFrom,
+            BigDecimal priceTo,
+            String size,
+            String color,
+            Integer sex,
+            BigDecimal userLat,
+            BigDecimal userLon,
+            Integer radius
+    );
 }

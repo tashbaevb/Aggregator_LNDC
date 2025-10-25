@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -80,7 +81,7 @@ public class ShopServiceImpl implements ShopService {
                             median,
                             branchDTOs
                     );
-                }).filter(dto -> dto != null)
+                }).filter(Objects::nonNull)
                 .toList();
     }
 
